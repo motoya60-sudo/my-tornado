@@ -1,0 +1,21 @@
+{
+  "name": "tornado-01",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev:native:ios": "pnpm --filter sleemuu ios",
+    "dev:native:android": "pnpm --filter sleemuu android",
+    "dev:native:web": "pnpm --filter sleemuu web",
+    "dev:web": "pnpm --filter sleemuu-admin dev",
+    "dev:api": "pnpm --filter Sleemuu_API dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "prettier": "^2.0.0"
+  }
+}
