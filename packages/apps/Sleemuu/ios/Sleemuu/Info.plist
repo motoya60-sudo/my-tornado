@@ -4,6 +4,8 @@
   <dict>
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
+    <key>CFBundleAllowMixedLocalizations</key>
+    <true/>
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
@@ -54,9 +56,9 @@
       <true/>
     </dict>
     <key>NSHealthShareUsageDescription</key>
-    <string>あなたの健康データをアプリケーションで表示するためにアクセスを許可してください。</string>
+    <string>Allow $(PRODUCT_NAME) to check health info</string>
     <key>NSHealthUpdateUsageDescription</key>
-    <string>アプリケーションから健康データを記録するためにアクセスを許可してください。</string>
+    <string>Allow $(PRODUCT_NAME) to update health info</string>
     <key>NSUserActivityTypes</key>
     <array>
       <string>$(PRODUCT_BUNDLE_IDENTIFIER).expo.index_route</string>

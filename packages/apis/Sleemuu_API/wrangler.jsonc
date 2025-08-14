@@ -2,10 +2,25 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sleemuu_api",
   "main": "src/index.ts",
-  "compatibility_date": "2025-08-08"
+  "compatibility_date": "2025-08-08",
   // "compatibility_flags": [
   //   "nodejs_compat"
   // ],
+  "vars": {
+    // Appleの発行者（固定）
+    "APPLE_ISS": "https://appleid.apple.com",
+    // Appleのaudience（=アプリのService ID または App Bundle ID を設定）
+    "APPLE_AUD": "com.shakenokirimi12.Sleemuu",
+    // ログレベル: debug | info | warn | error
+    "LOG_LEVEL": "debug"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sleemuu_db",
+      "database_id": "f9d569ba-c2d5-4ffa-b6e9-ee5a31f25d72"
+    }
+  ] 
   // "vars": {
   //   "MY_VAR": "my-variable"
   // },

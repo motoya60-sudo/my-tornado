@@ -7,7 +7,10 @@
     "cf-typegen": "wrangler types --env-interface CloudflareBindings"
   },
   "dependencies": {
-    "hono": "^4.9.0"
+    "@hono/zod-validator": "^0.7.2",
+    "hono": "^4.9.0",
+    "jose": "^5.2.4",
+    "zod": "^4.0.16"
   },
   "devDependencies": {
     "wrangler": "^4.4.0"
