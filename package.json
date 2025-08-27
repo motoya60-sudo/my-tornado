@@ -9,7 +9,8 @@
     "dev:native:android": "pnpm --filter sleemuu android",
     "dev:native:web": "pnpm --filter sleemuu web",
     "dev:web": "pnpm --filter sleemuu-admin dev",
-    "dev:api": "pnpm --filter Sleemuu_API dev"
+    "dev:api": "pnpm --filter Sleemuu_API dev",
+    "deploy:api": "npx --workspaces Sleemuu_API wrangler deploy"
   },
   "keywords": [],
   "author": "",
