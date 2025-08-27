@@ -1,0 +1,652 @@
+openapi: 3.0.3
+info:
+  title: Sleemuu API
+  version: "1.0.0"
+  description: |
+    Sleep x Avatar application API.
+    Authentication uses Bearer JWT (issued after Apple Sign in verification).
+    
+    ## 主要機能
+    - 睡眠記録の管理
+    - チーム機能（睡眠習慣の共有）
+    - TODO管理と完了記録
+    - アバターの好感度システム
+    - 管理者向けレポート機能
+    
+    ## 認証
+    全てのエンドポイント（/healthを除く）で、Apple Sign inで取得したJWTを
+    Authorization: Bearer <token> ヘッダーで送信してください。
+    
+    ## データ形式
+    日時はISO 8601形式（例: 2025-08-27T10:00:00Z）で送受信されます。
+    睡眠時間は分単位で管理されます。
+
+servers:
+  - url: http://127.0.0.1:8787/v1
+    description: Local (wrangler dev)
+  - url: https://sleemuu_api.ken20051205.workers.dev/v1
+    description: Production
+
+tags:
+  - name: Health
+    description: ヘルスチェック関連
+  - name: Users
+    description: ユーザー管理関連
+  - name: Sleep
+    description: 睡眠記録関連
+  - name: Groups
+    description: チーム・グループ機能
+  - name: Todos
+    description: TODO管理関連
+  - name: Admin
+    description: 管理者向け機能
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      description: APIの稼働状況を確認します
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /users/me:
+    get:
+      tags: [Users]
+      security: [{ bearerAuth: [] }]
+      summary: Get my profile
+      description: ログインユーザーのプロフィール情報を取得します
+      responses:
+        "200":
+          description: My profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserMeResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /sleep-records:
+    post:
+      tags: [Sleep]
+      security: [{ bearerAuth: [] }]
+      summary: Start sleep session
+      description: 「寝ます」ボタンを押した際に睡眠セッションを開始します
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SleepSessionStart"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SleepSessionStartResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /sleep-records/{id}:
+    put:
+      tags: [Sleep]
+      security: [{ bearerAuth: [] }]
+      summary: Complete sleep record
+      description: 「起きました」ボタンを押した際に睡眠記録を完了させます
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 睡眠記録のID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SleepSessionFinish"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SleepRecordUpdateResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /dashboard:
+    get:
+      tags: [Users]
+      security: [{ bearerAuth: [] }]
+      summary: Get dashboard bundle
+      description: アプリ起動時に必要な情報を一括で取得します
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /teams:
+    get:
+      tags: [Groups]
+      security: [{ bearerAuth: [] }]
+      summary: Get my teams
+      description: ユーザーが所属・管理するチームの一覧を取得します
+      responses:
+        "200":
+          description: List of teams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamSummary"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    post:
+      tags: [Groups]
+      security: [{ bearerAuth: [] }]
+      summary: Create team
+      description: 新しいチームを作成し、作成者を自動的にメンバーに追加します
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamCreateRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamCreatedResponse"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /teams/{id}:
+    get:
+      tags: [Groups]
+      security: [{ bearerAuth: [] }]
+      summary: Get team detail
+      description: 指定されたチームの詳細情報とメンバー情報を取得します
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: チームID
+      responses:
+        "200":
+          description: Team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamDetailResponse"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /teams/join:
+    post:
+      tags: [Groups]
+      security: [{ bearerAuth: [] }]
+      summary: Join team by invitation code
+      description: 招待コードを使ってチームに参加します
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamJoinRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamJoinResponse"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /todos:
+    get:
+      tags: [Todos]
+      security: [{ bearerAuth: [] }]
+      summary: Get TODO master list
+      description: ユーザーが選択可能なTODOのリストを取得します
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TodoMasterItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /todo-completions:
+    post:
+      tags: [Todos]
+      security: [{ bearerAuth: [] }]
+      summary: Record a todo completion
+      description: TODOが達成されたことをサーバーに記録します
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoCompletionCreateRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoCompletionCreatedResponse"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /admin/teams/{id}/report:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Admin team report
+      description: 管理者がチーム全体の活動状況を把握するための統計レポートを取得します
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: チームID
+      responses:
+        "200":
+          description: Team report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTeamReportResponse"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /admin/teams/{id}/join:
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Add user to team (admin only)
+      description: 管理者権限で任意のユーザーをチームに追加します
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: チームID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminTeamJoinRequest"
+      responses:
+        "200":
+          description: User added to team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTeamJoinResponse"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Apple Sign inで取得したJWTトークン
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: { type: string, example: "BAD_REQUEST" }
+              message: { type: string, example: "Required field is missing" }
+            required: [code, message]
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: { type: string, example: "UNAUTHORIZED" }
+              message: { type: string, example: "Missing or invalid Bearer token" }
+            required: [code, message]
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: { type: string, example: "FORBIDDEN" }
+              message: { type: string, example: "Access denied" }
+            required: [code, message]
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: { type: string, example: "NOT_FOUND" }
+              message: { type: string, example: "Resource not found" }
+            required: [code, message]
+    InternalError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: { type: string, example: "INTERNAL" }
+              message: { type: string, example: "Internal server error" }
+            required: [code, message]
+
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            status: { type: string, example: "ok" }
+            reqId: { type: string, description: "リクエストID" }
+          required: [status]
+      required: [success, data]
+
+    UserMeResponse:
+      type: object
+      properties:
+        id: { type: string, description: "ユーザーID" }
+        name: { type: [string, "null"], description: "ユーザー名" }
+        role: { type: string, enum: [member, admin], description: "ユーザーロール" }
+        team_id: { type: [string, "null"], description: "所属チームID" }
+        sleep_goal:
+          type: object
+          properties:
+            bedtime: { type: [string, "null"], description: "就寝目標時刻（HH:mm形式）" }
+            wakeup_time: { type: [string, "null"], description: "起床目標時刻（HH:mm形式）" }
+          required: [bedtime, wakeup_time]
+        selected_todo_ids:
+          type: array
+          items: { type: string }
+          description: "選択されたTODOのID一覧"
+      required: [id, role, sleep_goal, selected_todo_ids]
+
+    SleepSessionStart:
+      type: object
+      properties:
+        start_intent_at: { type: string, format: date-time, description: "睡眠開始意図時刻" }
+      required: [start_intent_at]
+
+    SleepSessionStartResponse:
+      type: object
+      properties:
+        record_id: { type: string, description: "作成された睡眠記録のID" }
+      required: [record_id]
+
+    SleepSessionFinish:
+      type: object
+      properties:
+        phone_locked_at: { type: [string, "null"], format: date-time, description: "スマートフォンがロックされた時刻" }
+        phone_unlocked_at: { type: [string, "null"], format: date-time, description: "スマートフォンがアンロックされた時刻" }
+        end_intent_at: { type: [string, "null"], format: date-time, description: "睡眠終了意図時刻" }
+        healthkit_data:
+          type: object
+          properties:
+            in_bed_start: { type: [string, "null"], format: date-time, description: "ベッドに入った時刻" }
+            in_bed_end: { type: [string, "null"], format: date-time, description: "ベッドから出た時刻" }
+            deep_sleep_minutes: { type: [integer, "null"], description: "深い睡眠時間（分）" }
+            rem_sleep_minutes: { type: [integer, "null"], description: "REM睡眠時間（分）" }
+          description: "HealthKitからの睡眠データ"
+
+    SleepRecordUpdateResponse:
+      type: object
+      properties:
+        message: { type: string, example: "Sleep record updated successfully." }
+      required: [message]
+
+    DashboardResponse:
+      type: object
+      properties:
+        last_sleep_record:
+          nullable: true
+          oneOf:
+            - type: object
+              properties:
+                id: { type: string, description: "睡眠記録ID" }
+                start_intent_at: { type: string, format: date-time, nullable: true, description: "睡眠開始意図時刻" }
+                phone_locked_at: { type: string, format: date-time, nullable: true, description: "スマートフォンロック時刻" }
+                phone_unlocked_at: { type: string, format: date-time, nullable: true, description: "スマートフォンアンロック時刻" }
+                end_intent_at: { type: string, format: date-time, nullable: true, description: "睡眠終了意図時刻" }
+                healthkit_data:
+                  type: object
+                  properties:
+                    in_bed_start: { type: string, format: date-time, nullable: true, description: "ベッドに入った時刻" }
+                    in_bed_end: { type: string, format: date-time, nullable: true, description: "ベッドから出た時刻" }
+                    deep_sleep_minutes: { type: integer, nullable: true, description: "深い睡眠時間（分）" }
+                    rem_sleep_minutes: { type: integer, nullable: true, description: "REM睡眠時間（分）" }
+                  description: "HealthKitからの睡眠データ"
+                created_at: { type: string, format: date-time, description: "作成時刻" }
+                updated_at: { type: string, format: date-time, description: "更新時刻" }
+          description: "直近の睡眠記録（記録がない場合はnull）"
+        avatar:
+          type: object
+          properties:
+            condition: { type: string, enum: [genki, nemui], description: "アバターの状態" }
+            affinity_score: { type: integer, minimum: 0, maximum: 100, description: "好感度スコア" }
+          required: [condition, affinity_score]
+        team_summary:
+          nullable: true
+          oneOf:
+            - type: object
+              properties:
+                id: { type: string, description: "チームID" }
+                name: { type: string, description: "チーム名" }
+                members:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/TeamMemberSummary"
+                  description: "チームメンバーの一覧"
+          description: "チームサマリー（チームに所属していない場合はnull）"
+      required: [avatar]
+
+    TeamSummary:
+      type: object
+      properties:
+        id: { type: string, description: "チームID" }
+        name: { type: string, description: "チーム名" }
+        description: { type: [string, "null"], description: "チームの説明" }
+        invitation_code: { type: string, description: "招待コード" }
+        member_visibility_settings:
+          type: object
+          properties:
+            show_sleep_duration: { type: boolean, description: "睡眠時間の表示設定" }
+            show_cycle_deviation: { type: boolean, description: "サイクル偏差の表示設定" }
+            show_sleep_status: { type: boolean, description: "睡眠状態の表示設定" }
+            show_affinity_contribution: { type: boolean, description: "好感度貢献の表示設定" }
+          description: "メンバー間の可視性設定"
+        created_at: { type: string, format: date-time, description: "作成時刻" }
+        role: { type: string, enum: [member, admin], description: "ユーザーのチーム内での役割" }
+      required: [id, name, invitation_code, member_visibility_settings, created_at, role]
+
+    TeamMemberSummary:
+      type: object
+      properties:
+        user_id: { type: string, description: "ユーザーID" }
+        name: { type: string, description: "ユーザー名" }
+        sleep_duration_minutes: { type: integer, nullable: true, description: "睡眠時間（分）" }
+        cycle_deviation_percent: { type: number, nullable: true, description: "サイクル偏差（%）" }
+        sleep_status: { type: string, nullable: true, enum: [awake, sleeping], description: "睡眠状態" }
+        affinity_contribution: { type: integer, nullable: true, description: "好感度貢献" }
+      required: [user_id, name]
+
+    TeamCreateRequest:
+      type: object
+      properties:
+        name: { type: string, description: "チーム名" }
+        description: { type: string, nullable: true, description: "チームの説明" }
+        member_visibility_settings:
+          type: object
+          properties:
+            show_sleep_duration: { type: boolean, default: true, description: "睡眠時間の表示設定" }
+            show_cycle_deviation: { type: boolean, default: true, description: "サイクル偏差の表示設定" }
+            show_sleep_status: { type: boolean, default: true, description: "睡眠状態の表示設定" }
+            show_affinity_contribution: { type: boolean, default: false, description: "好感度貢献の表示設定" }
+          description: "メンバー間の可視性設定"
+      required: [name]
+
+    TeamCreatedResponse:
+      type: object
+      properties:
+        id: { type: string, description: "作成されたチームID" }
+        name: { type: string, description: "チーム名" }
+        description: { type: string, nullable: true, description: "チームの説明" }
+        invitation_code: { type: string, description: "招待コード" }
+      required: [id, name, invitation_code]
+
+    TeamDetailResponse:
+      type: object
+      properties:
+        id: { type: string, description: "チームID" }
+        name: { type: string, description: "チーム名" }
+        description: { type: string, nullable: true, description: "チームの説明" }
+        invitation_code: { type: string, description: "招待コード" }
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamMemberSummary"
+          description: "チームメンバーの一覧"
+      required: [id, name, invitation_code, members]
+
+    TeamJoinRequest:
+      type: object
+      properties:
+        invitation_code: { type: string, description: "招待コード" }
+      required: [invitation_code]
+
+    TeamJoinResponse:
+      type: object
+      properties:
+        team_id: { type: string, description: "参加したチームID" }
+        message: { type: string, example: "Successfully joined the team." }
+      required: [team_id, message]
+
+    TodoMasterItem:
+      type: object
+      properties:
+        id: { type: string, description: "TODO ID" }
+        title: { type: string, description: "TODOのタイトル" }
+        description: { type: string, nullable: true, description: "TODOの詳細説明" }
+        estimated_time_minutes: { type: integer, nullable: true, description: "推定所要時間（分）" }
+        sort_order: { type: integer, description: "表示順序" }
+        created_at: { type: string, format: date-time, description: "作成時刻" }
+      required: [id, title]
+
+    TodoCompletionCreateRequest:
+      type: object
+      properties:
+        todo_id: { type: string, description: "完了したTODOのID" }
+        completed_at: { type: string, format: date-time, description: "完了時刻" }
+      required: [todo_id, completed_at]
+
+    TodoCompletionCreatedResponse:
+      type: object
+      properties:
+        message: { type: string, example: "TODO completion recorded." }
+      required: [message]
+
+    AdminTeamReportResponse:
+      type: object
+      properties:
+        team_id: { type: string, description: "チームID" }
+        team_name: { type: string, description: "チーム名" }
+        report_period: { type: string, description: "レポート期間" }
+        statistics:
+          type: object
+          properties:
+            active_members: { type: integer, description: "アクティブメンバー数" }
+            average_sleep_duration_minutes: { type: integer, description: "平均睡眠時間（分）" }
+            average_goal_achievement_rate: { type: number, description: "平均目標達成率" }
+            sleep_duration_trends:
+              type: object
+              additionalProperties: { type: integer }
+              description: "日別睡眠時間のトレンド（日付: 分）"
+          required: [active_members, average_sleep_duration_minutes, average_goal_achievement_rate, sleep_duration_trends]
+      required: [team_id, team_name, report_period, statistics]
+
+    AdminTeamJoinRequest:
+      type: object
+      properties:
+        user_id: { type: string, description: "チームに追加するユーザーID" }
+      required: [user_id]
+
+    AdminTeamJoinResponse:
+      type: object
+      properties:
+        team_id: { type: string, description: "チームID" }
+        user_id: { type: string, description: "追加されたユーザーID" }
+        message: { type: string, example: "User successfully added to team" }
+      required: [team_id, user_id, message]

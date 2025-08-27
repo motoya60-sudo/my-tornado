@@ -30,6 +30,24 @@ export const sleepRecordSchema = z.object({
   source: z.enum(['manual', 'healthkit', 'googlefit']),
 });
 
+// Sleep-records v2 (start/end intents)
+export const sleepSessionStartSchema = z.object({
+  start_intent_at: z.string().datetime(),
+});
+export const sleepSessionFinishSchema = z.object({
+  phone_locked_at: z.string().datetime().nullable().optional(),
+  phone_unlocked_at: z.string().datetime().nullable().optional(),
+  end_intent_at: z.string().datetime().nullable().optional(),
+  healthkit_data: z
+    .object({
+      in_bed_start: z.string().datetime().nullable().optional(),
+      in_bed_end: z.string().datetime().nullable().optional(),
+      deep_sleep_minutes: z.number().int().nullable().optional(),
+      rem_sleep_minutes: z.number().int().nullable().optional(),
+    })
+    .optional(),
+});
+
 // TODO
 export const todoSchema = z.object({
   title: z.string().min(1),

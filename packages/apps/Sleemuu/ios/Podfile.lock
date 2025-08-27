@@ -2312,7 +2312,7 @@ DEPENDENCIES:
   - ExpoAsset (from `../node_modules/expo-asset/ios`)
   - "ExpoBlur (from `../../../../node_modules/.pnpm/expo-blur@14.1.5_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_react-native_a5eb1418d7b4409687be59298c8365b2/node_modules/expo-blur/ios`)"
   - "ExpoDocumentPicker (from `../../../../node_modules/.pnpm/expo-document-picker@13.1.6_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_r_592d801da0c41a85db42acb8fcfe96bd/node_modules/expo-document-picker/ios`)"
-  - ExpoFileSystem (from `../node_modules/expo-file-system/ios`)
+  - "ExpoFileSystem (from `../../../../node_modules/.pnpm/expo-file-system@18.1.11_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_reac_938f6893bfe8db38a035484042a9b789/node_modules/expo-file-system/ios`)"
   - "ExpoFont (from `../../../../node_modules/.pnpm/expo-font@13.3.2_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_react-native_268d3dc237586508dbe1c166652a54a1/node_modules/expo-font/ios`)"
   - "ExpoGL (from `../../../../node_modules/.pnpm/expo-gl@15.1.7_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_react-native@0_63c3f841811e043f3283cf0fa5503b2f/node_modules/expo-gl`)"
   - "ExpoHaptics (from `../../../../node_modules/.pnpm/expo-haptics@14.1.4_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_react-nat_f6d62a1325911eccc313eb0b80c4769a/node_modules/expo-haptics/ios`)"
@@ -2449,7 +2449,7 @@ EXTERNAL SOURCES:
   ExpoDocumentPicker:
     :path: "../../../../node_modules/.pnpm/expo-document-picker@13.1.6_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_r_592d801da0c41a85db42acb8fcfe96bd/node_modules/expo-document-picker/ios"
   ExpoFileSystem:
-    :path: "../node_modules/expo-file-system/ios"
+    :path: "../../../../node_modules/.pnpm/expo-file-system@18.1.11_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_reac_938f6893bfe8db38a035484042a9b789/node_modules/expo-file-system/ios"
   ExpoFont:
     :path: "../../../../node_modules/.pnpm/expo-font@13.3.2_expo@53.0.20_@babel+core@7.28.0_@expo+metro-runtime@5.0.4_react-native_268d3dc237586508dbe1c166652a54a1/node_modules/expo-font/ios"
   ExpoGL:

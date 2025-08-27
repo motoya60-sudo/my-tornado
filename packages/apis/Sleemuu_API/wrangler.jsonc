@@ -12,7 +12,9 @@
     // Appleのaudience（=アプリのService ID または App Bundle ID を設定）
     "APPLE_AUD": "com.shakenokirimi12.Sleemuu",
     // ログレベル: debug | info | warn | error
-    "LOG_LEVEL": "debug"
+    "LOG_LEVEL": "debug",
+    // HS256 signing secret for app-issued JWTs
+    "APP_JWT_SECRET": "change-me-in-production"
   },
   "d1_databases": [
     {

@@ -3,6 +3,8 @@ import { SafeAreaView, StyleSheet, View } from 'react-native';
 import VRMViewer from '../../components/VRMViewer';
 
 export default function ExploreScreen() {
+	console.log('ExploreScreen: Component rendered');
+	
 	return (
 		<SafeAreaView style={styles.container}>
 			<View style={styles.viewerContainer}>

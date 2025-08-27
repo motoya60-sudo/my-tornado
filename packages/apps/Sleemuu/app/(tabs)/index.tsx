@@ -89,6 +89,17 @@ export default function HealthDataScreen() {
         <View style={{ height: 8 }} />
         <Button title="50に設定" onPress={async () => { try { const v = await apiUpdateAffection({ set: 50 }); setAffection(v); } catch (e) { Alert.alert('Affection', String(e)); } }} />
       </View>
+      
+      <View style={styles.section}>
+        <Text style={styles.title}>VRM Viewer</Text>
+        <Button title="VRM Viewerを開く" onPress={() => {
+          // This button is for demonstration purposes.
+          // In a real app, you would navigate to the explore tab.
+          // For now, it just alerts the user to manually switch.
+          Alert.alert('VRM Viewer', 'VRM Viewerは手動でタブを切り替えてください。');
+        }} />
+      </View>
+      
       {/* Game Center section disabled */}
     </View>
   );

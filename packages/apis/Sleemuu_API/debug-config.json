@@ -1,0 +1,30 @@
+{
+  "baseUrl": "https://sleemuu_api.ken20051205.workers.dev/v1",
+  "debugToken": "YOUR_DEBUG_TOKEN_HERE",
+  "testData": {
+    "team": {
+      "name": "テストチーム",
+      "description": "デバッグテスト用のチーム"
+    },
+    "sleepRecord": {
+      "start_intent_at": "2024-01-01T22:00:00.000Z"
+    },
+    "todoCompletion": {
+      "todo_id": "test-todo-id",
+      "completed_at": "2024-01-01T08:00:00.000Z"
+    }
+  },
+  "testOptions": {
+    "enablePerformanceTest": true,
+    "enableErrorHandlingTest": true,
+    "enableAdminTest": true,
+    "parallelRequests": 5,
+    "requestTimeout": 30000
+  },
+  "logging": {
+    "level": "verbose",
+    "showRequestDetails": true,
+    "showResponseDetails": true,
+    "showHeaders": true
+  }
+}
