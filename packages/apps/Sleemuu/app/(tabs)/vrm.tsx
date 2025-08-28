@@ -9,7 +9,7 @@ export default function ExploreScreen() {
 		<SafeAreaView style={styles.container}>
 			<View style={styles.viewerContainer}>
 				{/* 画面上のUIは設けず、外部引数で制御する設計 */}
-				<VRMViewer gesture="NEUTRAL" />
+				<VRMViewer />
 			</View>
 		</SafeAreaView>
 	);
